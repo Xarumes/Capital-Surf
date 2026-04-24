@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAPITAL SURF - Главная</title>
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400&display=swap');
+
+
+        :root {
+            --primary-color: #00bcd4;
+            --secondary-color: #ffc107;
+            --text-color: #e0e0e0;
+            --background-dark: #0a001a;
+            --button-bg: rgba(0, 188, 212, 0.1);
+            --button-hover-bg: rgba(0, 188, 212, 0.25);
+            --border-color: rgba(0, 188, 212, 0.5);
+            --font-main: 'Montserrat', sans-serif;
+            --font-title: 'Orbitron', sans-serif;
+            --font-quote: 'Playfair Display', serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+            color: var(--text-color);
+            background-color: var(--background-dark);
+            overflow-x: hidden;
+        }
+
+        /* --- АНИМИРОВАННЫЙ ЗВЕЗДНЫЙ ФОН (CANVAS) --- */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+        }
+
+        /* --- ЗАГРУЗОЧНЫЙ ЭКРАН --- */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 0, 26, 0.95);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(0, 188, 212, 0.3);
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- ШАПКА САЙТА --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            position: relative;
+            z-index: 10;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-family: var(--font-title);
+            font-size: 3em;
+            color: var(--primary-color);
+            text-shadow: 0 0 15px var(--primary-color), 0 0 25px var(--primary-color);
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .top-right-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .language-selector,
+        .currency-selector {
+            display: flex;
+            gap: 10px;
+            background-color: rgba(26, 0, 51, 0.5);
+            border-radius: 25px;
+            padding: 5px;
+            box-shadow: 0 0 10px rgba(0, 188, 212, 0.3);
+            border: 1px solid var(--border-color);
+        }
+
+        .language-selector button,
+        .currency-selector button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            position: relative;
+            white-space: nowrap;
+        }
+
+        .language-selector button.active,
+        .currency-selector button.active {
+            background-color: var(--primary-color);
+            color: #fff;
+            box-shadow: 0 0 10px var(--primary-color);
+            text-shadow: 0 0 5px #fff;
+        }
+
+        .language-selector button:hover:not(.active),
+        .currency-selector button:hover:not(.active) {
+            background-color: var(--button-hover-bg);
+            color: #fff;
+        }
+
+        /* --- ОСНОВНОЙ КОНТЕНТ --- */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px 20px 80px 20px;
+            position: relative;
+            z-index: 5;
+            min-height: calc(100vh - 200px);
+        }
+
+        h1.site-title {
+            font-family: var(--font-title);
+            font-size: 5em;
+            color: var(--primary-color);
+            text-shadow: 0 0 20px var(--primary-color), 0 0 40px var(--primary-color);
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+        }
+
+        .motto {
+            font-family: var(--font-quote);
+            font-size: 2.2em;
+            font-style: italic;
+            color: var(--secondary-color);
+            margin-bottom: 50px;
+            text-shadow: 0 0 10px var(--secondary-color);
+        }
+
+        /* --- КНОПКИ ПРОФЕССИЙ --- */
+        .profession-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-top: 40px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .profession-button {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background-color: var(--button-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 188, 212, 0.4), inset 0 0 20px rgba(0,0,0,0.5);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            text-decoration: none;
+            color: var(--text-color);
+        }
+
+        .profession-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(100deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 80%);
+            transform: translateX(-150%);
+            transition: transform 0.6s ease;
+            z-index: 2;
+        }
+
+        .profession-button:hover::before {
+            transform: translateX(150%);
+        }
+
+        .profession-button:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 10px 30px var(--primary-color), 0 0 50px rgba(0, 188, 212, 0.8);
+            background-color: var(--button-hover-bg);
+            border-color: var(--primary-color);
+        }
+
+        .profession-button .img-container {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            overflow: hidden;
+            border-radius: 13px;
+        }
+
+        .profession-button img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.5;
+            transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform: scale(1.0);
+        }
+
+        .profession-button:hover img {
+            opacity: 0.7;
+            transform: scale(1.1);
+        }
+
+        .profession-button h3 {
+            position: relative;
+            z-index: 3;
+            font-size: 1.5em;
+            margin: 0;
+            padding: 20px;
+            width: 100%;
+            text-align: center;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            text-shadow: 0 0 8px #000, 0 0 15px #000;
+        }
+
+        /* --- КАРУСЕЛЬ ЦИТАТ --- */
+        .quote-carousel {
+            margin-top: 80px;
+            width: 90%;
+            max-width: 900px;
+            background-color: rgba(10, 0, 26, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px 40px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 188, 212, 0.4);
+        }
+
+        .quote-carousel p {
+            margin: 0;
+            font-family: var(--font-quote);
+            font-style: italic;
+            font-size: 1.3em;
+            color: var(--secondary-color);
+            text-shadow: 0 0 8px var(--secondary-color);
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        /* --- АДАПТИВНОСТЬ ДЛЯ ПЛАНШЕТОВ --- */
+        @media (min-width: 769px) and (max-width: 1200px) {
+            .header {
+                padding: 20px 30px;
+            }
+
+            .logo {
+                font-size: 2.5em;
+            }
+
+            h1.site-title {
+                font-size: 4em;
+            }
+
+            .motto {
+                font-size: 1.8em;
+                margin-bottom: 40px;
+            }
+
+            .profession-buttons {
+                max-width: 500px;
+            }
+
+            .quote-carousel {
+                padding: 15px 30px;
+                margin-top: 60px;
+            }
+
+            .quote-carousel p {
+                font-size: 1.1em;
+            }
+        }
+
+        /* --- АДАПТИВНОСТЬ ДЛЯ БОЛЬШИХ ЭКРАНОВ --- */
+        @media (min-width: 1201px) {
+            .header {
+                padding: 25px 50px;
+            }
+
+            .logo {
+                font-size: 3.5em;
+            }
+
+            h1.site-title {
+                font-size: 5.5em;
+            }
+
+            .motto {
+                font-size: 2.3em;
+                margin-bottom: 60px;
+            }
+
+            .main-content {
+                padding: 40px 40px 100px 40px;
+            }
+
+            .quote-carousel {
+                padding: 30px 50px;
+                margin-top: 100px;
+            }
+        }
+
+        /* --- АДАПТИВНОСТЬ ДЛЯ МОБИЛЬНЫХ --- */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+                padding: 15px 20px;
+            }
+
+            .logo {
+                font-size: 2em;
+            }
+
+            .top-right-controls {
+                width: 100%;
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .language-selector,
+            .currency-selector {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .language-selector button,
+            .currency-selector button {
+                padding: 6px 10px;
+                font-size: 0.75em;
+                flex: 1;
+            }
+
+            h1.site-title {
+                font-size: 2.5em;
+                margin-bottom: 15px;
+                letter-spacing: 3px;
+            }
+
+            .motto {
+                font-size: 1.3em;
+                margin-bottom: 30px;
+            }
+
+            .main-content {
+                padding: 15px 15px 60px 15px;
+                min-height: auto;
+            }
+
+            .profession-buttons {
+                max-width: 100%;
+                gap: 20px;
+                margin-top: 30px;
+            }
+
+            .profession-button {
+                max-width: 300px;
+            }
+
+            .profession-button h3 {
+                font-size: 1.2em;
+                padding: 15px;
+            }
+
+            .quote-carousel {
+                width: 95%;
+                padding: 15px 20px;
+                margin-top: 50px;
+                border-radius: 8px;
+            }
+
+            .quote-carousel p {
+                font-size: 1em;
+            }
+        }
+
+        /* --- ОЧЕНЬ МАЛЕНЬКИЕ ЭКРАНЫ (до 480px) --- */
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.5em;
+            }
+
+            .top-right-controls {
+                gap: 10px;
+            }
+
+            .language-selector,
+            .currency-selector {
+                min-width: 100px;
+            }
+
+            .language-selector button,
+            .currency-selector button {
+                padding: 5px 8px;
+                font-size: 0.65em;
+            }
+
+            h1.site-title {
+                font-size: 1.8em;
+                margin-bottom: 10px;
+                letter-spacing: 2px;
+            }
+
+            .motto {
+                font-size: 1em;
+                margin-bottom: 20px;
+            }
+
+            .profession-button {
+                min-height: 250px;
+            }
+
+            .profession-button h3 {
+                font-size: 1em;
+                padding: 12px;
+            }
+
+            .quote-carousel {
+                padding: 12px 15px;
+                margin-top: 40px;
+            }
+
+            .quote-carousel p {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Анимированный фон -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Экран загрузки -->
+    <div id="loading-screen">
+        <div class="loading-content">
+            <h3 id="loading-text">Загрузка игры...</h3>
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <header class="header">
+        <div class="logo">TC</div>
+        <div class="top-right-controls">
+            <div class="language-selector">
+                <button data-lang="ru" class="active">Русский</button>
+                <button data-lang="en">English</button>
+                <button data-lang="uz">O'zbek</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <h1 class="site-title" data-i18n="site_title">CAPITAL SURF</h1>
+        <p class="motto" data-i18n="motto_text">Формула Свободы</p>
+
+        <section class="profession-buttons">
+            <a href="partials/game-teacher.html" class="profession-button" data-profession="teacher" id="teacher-btn">
+                <div class="img-container">
+                    <img src="assets/images/professions/teacher.png" alt="Учитель">
+                </div>
+                <h3 data-i18n="profession_teacher">Учитель</h3>
+            </a>
+        </section>
+
+        <div class="quote-carousel">
+            <p id="financial-quote"></p>
+        </div>
+    </main>
+
+    <script>
+        // ========== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ И КОНСТАНТЫ ==========
+        const translations = {
+            ru: {
+                site_title: "CAPITAL SURF",
+                motto_text: "Формула Свободы",
+                profession_teacher: "Учитель",
+                loading_text: "Загрузка игры...",
+                quote_0: "Финансовая свобода — это не столько о деньгах, сколько о множестве вариантов.",
+                quote_1: "Богатство — это способность жить так, как ты хочешь.",
+                quote_2: "Лучший способ предсказать будущее — создать его.",
+                quote_3: "Счастье — это ключ к успеху.",
+                quote_4: "Бедность — это не отсутствие денег, это отсутствие идей.",
+                quote_5: "Тот, кто знает, куда он идет, будет встречать на своем пути меньше препятствий.",
+                quote_6: "Финансовая свобода начинается с финансовой ответственности.",
+                quote_7: "Пусть деньги работают на вас.",
+                quote_8: "Инвестируйте в себя; ваш мозг — ваш самый ценный актив.",
+                quote_9: "Сбережения — это не то, что остается после трат, а то, что остается до них.",
+                quote_10: "Рискуйте. Это и есть вся жизнь.",
+                quote_11: "Начинать нужно с малого, но мечтать — о великом.",
+                quote_12: "Образование — главное оружие, которым можно изменить мир.",
+                quote_13: "Не ищите недостатки, ищите решения.",
+                quote_14: "Ваш единственный предел — это вы сами.",
+                quote_15: "Мечты могут стать реальностью, если мы достаточно сильно этого хотим.",
+                quote_16: "Деньги не принесут счастья сами по себе, но они дадут вам выбор.",
+                quote_17: "Жизнь — это 10% того, что с вами происходит, и 90% того, как вы на это реагируете.",
+                quote_18: "Если вы не можете контролировать свои эмоции, вы не сможете контролировать свои деньги.",
+                quote_19: "Великие дела всегда начинаются с малого. Если вы хотите изменить мир, начните с себя.",
+            },
+            en: {
+                site_title: "CAPITAL SURF",
+                motto_text: "The Freedom Formula",
+                profession_teacher: "Teacher",
+                loading_text: "Loading game...",
+                quote_0: "Financial freedom is not about having a lot of money, but having a lot of options.",
+                quote_1: "Wealth is the ability to live the life you want.",
+                quote_2: "The best way to predict the future is to create it.",
+                quote_3: "Happiness is the key to success.",
+                quote_4: "Poverty is not the lack of money, it is the lack of ideas.",
+                quote_5: "He who knows where he is going will encounter fewer obstacles on his way.",
+                quote_6: "Financial freedom begins with financial responsibility.",
+                quote_7: "Let money work for you.",
+                quote_8: "Invest in yourself; your mind is your most valuable asset.",
+                quote_9: "Savings are not what is left over after spending, but what is left before.",
+                quote_10: "Take risks. That's what life is all about.",
+                quote_11: "Start small, but dream big.",
+                quote_12: "Education is the most powerful weapon which you can use to change the world.",
+                quote_13: "Don't look for flaws, look for solutions.",
+                quote_14: "Your only limit is you.",
+                quote_15: "Dreams can come true if we wish hard enough.",
+                quote_16: "Money won't bring happiness on its own, but it will give you choices.",
+                quote_17: "Life is 10% what happens to you and 90% how you react to it.",
+                quote_18: "If you cannot control your emotions, you cannot control your money.",
+                quote_19: "Great things always start small. If you want to change the world, start with yourself.",
+            },
+            uz: {
+                site_title: "CAPITAL SURF",
+                motto_text: "Erkinlik Formulasi",
+                profession_teacher: "O'qituvchi",
+                loading_text: "O'yin yuklanmoqda...",
+                quote_0: "Moliyaviy erkinlik ko'p pulga ega bo'lish emas, balki ko'plab imkoniyatlarga ega bo'lishdir.",
+                quote_1: "Boylik siz xohlagan hayotni yashash qobiliyatidir.",
+                quote_2: "Kelajakni bashorat qilishning eng yaxshi yo'li - uni yaratishdir.",
+                quote_3: "Baxt muvaffaqiyatning kalitidir.",
+                quote_4: "Qashshoqlik pul yo'qligi emas, balki g'oyalar yo'qligidir.",
+                quote_5: "Qayga borishni bilgan kishi o'z yo'lida kamroq to'siqlarga duch keladi.",
+                quote_6: "Moliyaviy erkinlik moliyaviy mas'uliyatdan boshlanadi.",
+                quote_7: "Pulni o'zingiz uchun ishlating.",
+                quote_8: "O'zingizga sarmoya kiriting; aqlingiz sizning eng qimmatli aktivitingizdir.",
+                quote_9: "Tejash – sarflagandan keyin qolgan narsa emas, balki sarflashdan oldin qolgan narsadir.",
+                quote_10: "Xatarga keting. Hayot shundan iborat.",
+                quote_11: "Kichikdan boshlash kerak, lekin katta orzu qilish kerak.",
+                quote_12: "Ta'lim – dunyoni o'zgartirish uchun ishlatishingiz mumkin bo'lgan eng kuchli qurol.",
+                quote_13: "Kamchiliklarni izlamang, yechimlarni izlang.",
+                quote_14: "Yagona cheklovingiz – bu sizning o'zingiz.",
+                quote_15: "Agar biz juda kuchli xohlasak, orzularimiz haqiqatga aylanishi mumkin.",
+                quote_16: "Pulning o'zi baxt keltirmaydi, lekin u sizga tanlov beradi.",
+                quote_17: "Hayot – bu siz bilan sodir bo'ladigan voqealarning 10% va sizning unga qanday munosabatda bo'lishingizning 90% dir.",
+                quote_18: "Agar siz o'z his-tuyg'ularingizni nazorat qila olmasangiz, pulingizni ham nazorat qila olmaysiz.",
+                quote_19: "Buyuk ishlar har doim kichikdan boshlanadi. Agar siz dunyoni o'zgartirmoqchi bo'lsangiz, o'zingizdan boshlang.",
+            }
+        };
+
+        let currentLang = 'ru';
+        let currentQuoteIndex = -1;
+        const totalQuotes = 20;
+
+        // ========== ФУНКЦИИ ДЛЯ РАБОТЫ С LOCALSTORAGE ==========
+        function saveGameConfig(profession) {
+            const activeLangBtn = document.querySelector('.language-selector button.active');
+            const language = activeLangBtn ? activeLangBtn.getAttribute('data-lang') : 'ru';
+
+            const config = {
+                profession: profession,
+                language: language,
+                timestamp: Date.now()
+            };
+
+            localStorage.setItem('cashflowConfig', JSON.stringify(config));
+            console.log('Конфигурация сохранена:', config);
+            return config;
+        }
+
+        function loadGameConfig() {
+            try {
+                const saved = localStorage.getItem('cashflowConfig');
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error('Ошибка загрузки конфигурации:', e);
+            }
+
+            return {
+                profession: 'teacher',
+                language: 'ru'
+            };
+        }
+
+        // ========== ФУНКЦИИ ПЕРЕВОДА ==========
+        function applyTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[currentLang]?.[key]) {
+                    element.innerHTML = translations[currentLang][key];
+                }
+            });
+
+            // Обновляем текст загрузки
+            const loadingText = document.getElementById('loading-text');
+            if (loadingText && translations[currentLang]?.loading_text) {
+                loadingText.textContent = translations[currentLang].loading_text;
+            }
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ ЗВЕЗДНОГО ФОНА ==========
+        function initStarfield() {
+            const canvas = document.getElementById('starfield');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let stars = [];
+            const numStars = 500;
+            const speed = 2;
+
+            function init() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+                stars = [];
+
+                for (let i = 0; i < numStars; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        z: Math.random() * width
+                    });
+                }
+            }
+
+            function draw() {
+                ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--background-dark');
+                ctx.fillRect(0, 0, width, height);
+
+                ctx.save();
+                ctx.translate(width / 2, height / 2);
+
+                stars.forEach(star => {
+                    const sx = (star.x - width / 2) * (width / star.z);
+                    const sy = (star.y - height / 2) * (width / star.z);
+                    const r = Math.max(0.1, (1 - star.z / width) * 3);
+
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, r, 0, 2 * Math.PI);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${1 - star.z / width})`;
+                    ctx.fill();
+                });
+
+                ctx.restore();
+            }
+
+            function update() {
+                stars.forEach(star => {
+                    star.z -= speed;
+                    if (star.z <= 0) {
+                        star.z = width;
+                        star.x = Math.random() * width;
+                        star.y = Math.random() * height;
+                    }
+                });
+            }
+
+            function animate() {
+                draw();
+                update();
+                requestAnimationFrame(animate);
+            }
+
+            init();
+            animate();
+            window.addEventListener('resize', init);
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ КАРУСЕЛИ ЦИТАТ ==========
+        function updateQuote() {
+            const financialQuoteElement = document.getElementById('financial-quote');
+            if (!financialQuoteElement) return;
+
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * totalQuotes);
+            } while (newIndex === currentQuoteIndex);
+
+            currentQuoteIndex = newIndex;
+            const quoteKey = `quote_${currentQuoteIndex}`;
+
+            if (translations[currentLang]?.[quoteKey]) {
+                financialQuoteElement.style.opacity = 0;
+                setTimeout(() => {
+                    financialQuoteElement.textContent = translations[currentLang][quoteKey];
+                    financialQuoteElement.style.opacity = 1;
+                }, 500);
+            }
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ КНОПОК ==========
+        function setupProfessionButtons() {
+            document.querySelectorAll('.profession-button').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    const profession = this.getAttribute('data-profession');
+                    const href = this.getAttribute('href');
+
+                    // Сохраняем конфигурацию
+                    saveGameConfig(profession);
+
+                    // Показываем экран загрузки
+                    const loadingScreen = document.getElementById('loading-screen');
+                    if (loadingScreen) {
+                        loadingScreen.style.display = 'flex';
+                    }
+
+                    // Задержка для анимации, затем переход
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 1500);
+                });
+            });
+        }
+
+        function setupLanguageButtons() {
+            document.querySelectorAll('.language-selector button').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    document.querySelector('.language-selector button.active')?.classList.remove('active');
+                    this.classList.add('active');
+
+                    currentLang = this.getAttribute('data-lang');
+                    document.documentElement.lang = currentLang;
+
+                    // Сохраняем текущую конфигурацию
+                    saveGameConfig('teacher');
+
+                    applyTranslations();
+                    updateQuote();
+                });
+            });
+        }
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            // Загружаем сохраненную конфигурацию
+            const savedConfig = loadGameConfig();
+            currentLang = savedConfig.language;
+
+            // Устанавливаем активные кнопки
+            document.querySelectorAll('.language-selector button').forEach(btn => {
+                if (btn.getAttribute('data-lang') === currentLang) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            document.documentElement.lang = currentLang;
+
+            // Инициализируем все компоненты
+            initStarfield();
+            applyTranslations();
+            updateQuote();
+            setupProfessionButtons();
+            setupLanguageButtons();
+
+            // Устанавливаем интервал для смены цитат
+            setInterval(updateQuote, 10000);
+
+            // Отладочная информация
+            console.log('Главная страница загружена. Конфигурация:', savedConfig);
+        });
+
+        // ========== ОБРАБОТЧИК ОШИБОК ==========
+        window.addEventListener('error', function(e) {
+            console.error('Произошла ошибка:', e.error);
+
+            // Скрываем экран загрузки при ошибке
+            const loadingScreen = document.getElementById('loading-screen');
+            if (loadingScreen) {
+                loadingScreen.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

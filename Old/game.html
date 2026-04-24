@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru" id="game-page">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cashflow Game</title>
+
+    <!-- Стили -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/game.css">
+
+    <!-- Предзагрузка скриптов -->
+    <script src="js/config.js" defer></script>
+    <script src="js/professions.js" defer></script>
+    <script src="js/currencies.js" defer></script>
+</head>
+<body>
+    <!-- Верхняя панель с информацией -->
+    <header class="game-header">
+        <div class="header-left">
+            <a href="index.html" class="back-button">
+                <i class="fas fa-arrow-left"></i> Главная
+            </a>
+        </div>
+
+        <div class="header-center">
+            <div class="game-title">
+                <h1>CAPITAL SURF</h1>
+                <div class="game-subtitle">
+                    <span id="current-profession">Учитель</span>
+                    • Год: <span id="current-year">1</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div class="currency-display">
+                Валюта: <span id="current-currency">$</span>
+            </div>
+            <div class="language-switcher">
+                <select id="language-selector">
+                    <option value="ru">Русский</option>
+                    <option value="en">English</option>
+                    <option value="uz">O'zbek</option>
+                </select>
+            </div>
+        </div>
+    </header>
+<!-- В index.html -->
+<a href="game-doctor.html" class="profession-button" data-profession="doctor" onclick="saveProfessionSelection('doctor')">
+    <div class="img-container">
+        <img src="assets/img/doctor.png" alt="Доктор">
+    </div>
+    <h3 data-i18n="profession_doctor">Доктор</h3>
+</a>
+
+<a href="game-teacher.html" class="profession-button" data-profession="teacher" onclick="saveProfessionSelection('teacher')">
+    <div class="img-container">
+        <img src="assets/img/teacher.png" alt="Учитель">
+    </div>
+    <h3 data-i18n="profession_teacher">Учитель</h3>
+</a>
+
+<a href="game-builder.html" class="profession-button" data-profession="builder" onclick="saveProfessionSelection('builder')">
+    <div class="img-container">
+        <img src="assets/img/builder.png" alt="Строитель">
+    </div>
+    <h3 data-i18n="profession_builder">Строитель</h3>
+</a>
+
+<a href="game-programmer.html" class="profession-button" data-profession="programmer" onclick="saveProfessionSelection('programmer')">
+    <div class="img-container">
+        <img src="assets/img/programmer.png" alt="Программист">
+    </div>
+    <h3 data-i18n="profession_programmer">Программист</h3>
+</a>
+    <!-- Основной игровой контейнер -->
+    <div class="game-container" id="game-container">
+        <!-- Здесь будет вставлен ваш существующий HTML игры -->
+        <!-- Содержимое вашего teacher-container -->
+    </div>
+
+    <!-- Скрипты -->
+    <script src="js/game-engine.js" defer></script>
+    <script>
+        // Главный скрипт инициализации
+        document.addEventListener('DOMContentLoaded', () => {
+            // Загружаем конфигурацию
+            const config = window.GameConfig.getConfig();
+
+            // Устанавливаем язык страницы
+            document.documentElement.lang = config.language;
+
+            // Загружаем HTML игры
+            fetch('partials/game-content.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('game-container').innerHTML = html;
+
+                    // Инициализируем игру после загрузки контента
+                    window.game = new CashflowGame(config);
+
+                    // Настраиваем обработчики событий
+                    setupEventListeners();
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки игры:', error);
+                    document.getElementById('game-container').innerHTML =
+                        '<div class="error">Ошибка загрузки игры. Пожалуйста, обновите страницу.</div>';
+                });
+
+            function setupEventListeners() {
+                // Кнопка "Назад"
+                document.querySelector('.back-button').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (confirm('Вернуться на главную? Несохраненный прогресс будет потерян.')) {
+                        window.location.href = 'index.html';
+                    }
+                });
+
+                // Переключатель языка
+                const langSelector = document.getElementById('language-selector');
+                if (langSelector) {
+                    langSelector.value = config.language;
+                    langSelector.addEventListener('change', (e) => {
+                        window.GameConfig.setLanguage(e.target.value);
+                        window.location.reload();
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>

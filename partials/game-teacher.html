@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ru" data-profession="teacher">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Жизнь Учителя - Capital Surf</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="game.css">
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="lucky-notification" id="luck-notification">
+        <div style="font-size: 2em; margin-bottom: 10px;">🍀</div>
+        +Удача к вашим доходам!
+    </div>
+
+    <div class="game-container">
+        <!-- Верхняя панель -->
+        <div class="top-panel">
+            <div class="year-info">
+                <div class="info-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Год: <strong id="current-year">1</strong></span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-user"></i>
+                    <span>Возраст: <strong id="current-age">22</strong></span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Зарплата: <strong id="current-salary">$750</strong>/мес</span>
+                </div>
+                <div class="info-item" id="luck-indicator" style="display: none;">
+                    <i class="fas fa-clover"></i>
+                    <span>Удача: <strong id="luck-level">0</strong>%</span>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <button class="quick-btn" id="collect-salary-btn">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    Получить зарплату
+                </button>
+                <button class="quick-btn" id="new-game-btn">
+                    <i class="fas fa-plus-circle"></i>
+                    Новая игра
+                </button>
+                <button class="quick-btn" id="home-btn">
+                    <i class="fas fa-home"></i>
+                    Главная
+                </button>
+            </div>
+        </div>
+
+        <!-- Основные показатели -->
+        <div class="main-stats">
+            <!-- Деньги -->
+            <div class="stat-card money">
+                <div class="stat-header">
+                    <div class="stat-title">
+                        <i class="fas fa-money-bill-wave stat-icon"></i>
+                        <span>Деньги</span>
+                    </div>
+                </div>
+                <div class="stat-value" id="cash-amount">$3,000</div>
+                <div class="stat-subtitle">Свободные средства</div>
+                <button class="action-button primary" id="pay-expenses-btn">
+                    <i class="fas fa-money-bill"></i>
+                    Оплатить расходы
+                </button>
+            </div>
+
+            <!-- Портфель -->
+            <div class="stat-card portfolio">
+                <div class="stat-header">
+                    <div class="stat-title">
+                        <i class="fas fa-briefcase stat-icon"></i>
+                        <span>Портфель</span>
+                    </div>
+                    <div class="stat-actions">
+                        <button class="stat-btn" id="portfolio-log-btn" title="История операций">
+                            <i class="fas fa-history"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="stat-value" id="portfolio-value">$0</div>
+                <div class="stat-subtitle">Всего вложено</div>
+                <div class="portfolio-details">
+                    <div class="portfolio-stat">
+                        <span>Доходы:</span>
+                        <span id="portfolio-income">$0</span>
+                    </div>
+                    <div class="portfolio-stat">
+                        <span>Расходы:</span>
+                        <span id="portfolio-expenses">$0</span>
+                    </div>
+                    <div class="portfolio-stat">
+                        <span>Прибыль/Убыток:</span>
+                        <span id="portfolio-profit">$0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Счастье -->
+            <div class="stat-card happiness">
+                <div class="stat-header">
+                    <div class="stat-title">
+                        <i class="fas fa-smile stat-icon"></i>
+                        <span>Счастье</span>
+                    </div>
+                    <div class="stat-actions">
+                        <button class="stat-btn" id="happiness-info-btn" title="Информация о счастье">
+                            <i class="fas fa-info"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="stat-value" id="happiness-level">70</div>
+                <div class="stat-subtitle">Минимум: 50</div>
+                <div class="happiness-bar">
+                    <div class="happiness-fill" id="happiness-fill" style="width: 70%"></div>
+                </div>
+                <div class="dream-section">
+                    <button class="dream-btn" id="dream-btn">
+                        <i class="fas fa-star"></i>
+                        Моя мечта
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Основные колонки -->
+        <div class="game-columns">
+            <!-- Левая колонка -->
+            <div class="column">
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-home"></i>
+                        Расходы на жизнь
+                    </h3>
+                    <ul class="expenses-list" id="expenses-list">
+                        <li class="expense-item"><span>Аренда жилья</span><span>$2,000/год</span></li>
+                        <li class="expense-item"><span>Еда</span><span>$1,600/год</span></li>
+                        <li class="expense-item"><span>Коммунальные услуги</span><span>$400/год</span></li>
+                        <li class="expense-item"><span>Транспорт</span><span>$400/год</span></li>
+                        <li class="expense-item"><span>Прочие расходы</span><span>$600/год</span></li>
+                    </ul>
+                    <div class="expense-total">
+                        <span>Итого за год:</span>
+                        <span id="total-expenses">$5,000</span>
+                    </div>
+                    <div class="expense-total">
+                        <span>Инфляция:</span>
+                        <span id="inflation-rate">5%</span>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i>
+                        Страхование
+                    </h3>
+                    <div class="insurance-info">
+                        <p><i class="fas fa-info-circle"></i> Обязательная страховка здоровья</p>
+                        <p><i class="fas fa-exclamation-triangle"></i> Неоплата: -10 счастья</p>
+                        <p><i class="fas fa-money-bill-wave"></i> Стоимость: $600/год</p>
+                    </div>
+                    <button class="action-button secondary" id="pay-insurance-btn">
+                        <i class="fas fa-shield-alt"></i>
+                        Оплатить страховку
+                    </button>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-hand-holding-heart"></i>
+                        Благотворительность
+                    </h3>
+                    <div class="charity-info" style="margin-bottom: 20px;">
+                        <p><i class="fas fa-info-circle"></i> Помогите другим и получите удачу!</p>
+                        <p><i class="fas fa-clover"></i> Удача увеличивает шанс успеха во всех начинаниях</p>
+                        <p><i class="fas fa-money-bill-wave"></i> Стоимость: $500/раз</p>
+                    </div>
+                    <button class="action-button charity-btn" id="charity-btn">
+                        <i class="fas fa-hand-holding-heart"></i>
+                        Пожертвовать $500
+                    </button>
+                    <div class="luck-status" style="margin-top: 15px; text-align: center; font-size: 0.9em; color: #ffd700;">
+                        <i class="fas fa-clover"></i> Текущая удача: <span id="current-luck">0%</span>
+                    </div>
+                </div>
+
+                <div class="section" id="wishes-section" style="display: none;">
+                    <h3 class="section-title">
+                        <i class="fas fa-star"></i>
+                        Хотелки на год
+                    </h3>
+                    <div class="wishes-container" id="wishes-container"></div>
+                    <div class="wishes-status" style="text-align: center; margin-top: 15px; font-weight: 600;">
+                        Выполнено: <span id="wishes-completed">0</span>/5
+                    </div>
+                </div>
+            </div>
+
+            <!-- Центральная колонка -->
+            <div class="column">
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-store"></i>
+                        Магазин
+                    </h3>
+                    <div class="shop-items">
+                        <div class="shop-item" data-type="car" id="car-item">
+                            <div class="shop-icon"><i class="fas fa-car"></i></div>
+                            <div class="shop-details">
+                                <h4>Автомобиль</h4>
+                                <div class="shop-desc">Транспорт для комфорта</div>
+                                <div class="shop-happiness" style="color: #ef476f; font-size: 0.9em;">
+                                    <i class="fas fa-smile"></i> +5 счастья ежегодно
+                                </div>
+                            </div>
+                            <button class="action-button primary shop-btn" data-type="car" data-cost="12000" id="car-btn">$12,000</button>
+                        </div>
+                        <div class="shop-item" data-type="house" id="house-item">
+                            <div class="shop-icon"><i class="fas fa-home"></i></div>
+                            <div class="shop-details">
+                                <h4>Дом</h4>
+                                <div class="shop-desc">Собственное жильё</div>
+                                <div class="shop-happiness" style="color: #ef476f; font-size: 0.9em;">
+                                    <i class="fas fa-smile"></i> +10 счастья ежегодно
+                                </div>
+                            </div>
+                            <button class="action-button primary shop-btn" data-type="house" data-cost="80000" id="house-btn">$80,000</button>
+                        </div>
+                        <div class="shop-item" data-type="yacht" id="yacht-item">
+                            <div class="shop-icon"><i class="fas fa-ship"></i></div>
+                            <div class="shop-details">
+                                <h4>Яхта</h4>
+                                <div class="shop-desc">Роскошь и отдых</div>
+                                <div class="shop-happiness" style="color: #ef476f; font-size: 0.9em;">
+                                    <i class="fas fa-smile"></i> +15 счастья (после 25 лет)
+                                </div>
+                            </div>
+                            <button class="action-button primary shop-btn" data-type="yacht" data-cost="200000" id="yacht-btn">$200,000</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-university"></i>
+                        Банк
+                    </h3>
+                    <div class="loan-controls">
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; color: rgba(255, 255, 255, 0.8);">Сумма кредита:</label>
+                            <input type="range" id="loan-amount" min="1000" max="50000" value="10000" step="1000" style="width: 100%; margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>$1,000</span>
+                                <span id="loan-display">$10,000</span>
+                                <span>$50,000</span>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; color: rgba(255, 255, 255, 0.8);">Срок (лет):</label>
+                            <input type="range" id="loan-years" min="3" max="5" value="3" style="width: 100%; margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>3 года</span>
+                                <span id="years-display">3 года</span>
+                                <span>5 лет</span>
+                            </div>
+                        </div>
+                        <div class="loan-info" style="background: rgba(255, 255, 255, 0.05); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                            <p style="margin: 5px 0;"><i class="fas fa-percentage"></i> Ставка: <span id="loan-rate">12%</span> годовых</p>
+                            <p style="margin: 5px 0;"><i class="fas fa-money-bill-wave"></i> Ежегодный платёж: <span id="loan-payment">$3,733</span></p>
+                            <p style="margin: 5px 0; font-size: 0.9em; color: rgba(255, 255, 255, 0.7);">Доступно кредитов: <span id="loans-available">2</span></p>
+                        </div>
+                        <button class="action-button primary" id="take-loan-btn">
+                            <i class="fas fa-handshake"></i>
+                            Взять кредит
+                        </button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-chart-line"></i>
+                        Инвестиции
+                    </h3>
+                    <div class="investments-grid">
+                        <div class="investment-card" data-type="stock">
+                            <div class="investment-header">
+                                <div class="investment-title"><i class="fas fa-chart-bar"></i><h4>Акции</h4></div>
+                            </div>
+                            <div class="investment-details">
+                                <p>Риск: <span style="color: #ff7e5f;">Высокий</span></p>
+                                <p>Вложено: <span id="stock-invested">$0</span></p>
+                                <p>Доходность: <span style="color: #ff7e5f;">-25% до +15%</span></p>
+                            </div>
+                            <div class="invest-controls">
+                                <input type="number" id="stock-amount" min="100" value="100" placeholder="Сумма">
+                                <button class="invest-btn invest-add" data-type="stock" id="stock-buy-btn">Внести</button>
+                                <button class="invest-btn invest-withdraw" data-type="stock" id="stock-sell-btn">Вывести</button>
+                            </div>
+                        </div>
+                        <div class="investment-card" data-type="crypto">
+                            <div class="investment-header">
+                                <div class="investment-title"><i class="fas fa-coins"></i><h4>Криптовалюта</h4></div>
+                            </div>
+                            <div class="investment-details">
+                                <p>Риск: <span style="color: #ff7e5f;">Очень высокий</span></p>
+                                <p>Вложено: <span id="crypto-invested">$0</span></p>
+                                <p>Доходность: <span style="color: #ff7e5f;">-40% до +30%</span></p>
+                            </div>
+                            <div class="invest-controls">
+                                <input type="number" id="crypto-amount" min="100" value="100" placeholder="Сумма">
+                                <button class="invest-btn invest-add" data-type="crypto" id="crypto-buy-btn">Внести</button>
+                                <button class="invest-btn invest-withdraw" data-type="crypto" id="crypto-sell-btn">Вывести</button>
+                            </div>
+                        </div>
+                        <div class="investment-card" data-type="bond">
+                            <div class="investment-header">
+                                <div class="investment-title"><i class="fas fa-landmark"></i><h4>Облигации</h4></div>
+                            </div>
+                            <div class="investment-details">
+                                <p>Риск: <span style="color: #ffd166;">Средний</span></p>
+                                <p>Вложено: <span id="bond-invested">$0</span></p>
+                                <p>Доходность: <span style="color: #ffd166;">-10% до +6%</span></p>
+                            </div>
+                            <div class="invest-controls">
+                                <input type="number" id="bond-amount" min="1000" value="1000" placeholder="Мин. 1000">
+                                <button class="invest-btn invest-add" data-type="bond" id="bond-buy-btn">Внести</button>
+                                <button class="invest-btn invest-withdraw" data-type="bond" id="bond-sell-btn">Вывести</button>
+                            </div>
+                        </div>
+                        <div class="investment-card" data-type="realEstate">
+                            <div class="investment-header">
+                                <div class="investment-title"><i class="fas fa-building"></i><h4>Недвижимость</h4></div>
+                            </div>
+                            <div class="investment-details">
+                                <p>Риск: <span style="color: #ffd166;">Средний</span></p>
+                                <p>Вложено: <span id="realestate-invested">$0</span></p>
+                                <p>Доходность: <span style="color: #ffd166;">-15% до +8%</span></p>
+                            </div>
+                            <div class="invest-controls">
+                                <input type="number" id="realestate-amount" min="50000" value="50000" placeholder="Мин. 50000">
+                                <button class="invest-btn invest-add" data-type="realEstate" id="buy-realestate-btn">Купить</button>
+                                <button class="invest-btn invest-withdraw" data-type="realEstate" id="sell-realestate-btn">Продать</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая колонка -->
+            <div class="column">
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-lightbulb"></i>
+                        Дополнительные доходы
+                    </h3>
+                    <div class="opportunities-grid" id="opportunities-grid"></div>
+                    <div style="text-align: center; margin-top: 15px; font-size: 0.9em; color: rgba(255, 255, 255, 0.7);">
+                        <i class="fas fa-info-circle"></i> Шанс успеха: <span id="success-chance">50</span>%
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-graduation-cap"></i>
+                        Образование
+                    </h3>
+                    <div class="education-options">
+                        <div class="education-item" style="margin-bottom: 20px;">
+                            <h4 style="margin: 0 0 10px 0; color: #4ecdc4;">Онлайн-курсы</h4>
+                            <p style="margin: 5px 0; color: rgba(255, 255, 255, 0.8);"><i class="fas fa-money-bill-wave"></i> Цена: $1,500</p>
+                            <p style="margin: 5px 0; color: rgba(255, 255, 255, 0.8);"><i class="fas fa-chart-line"></i> Эффект: +10% к зарплате</p>
+                            <button class="action-button secondary" data-education="online" id="online-education-btn">Купить</button>
+                        </div>
+                        <div class="education-item" style="margin-bottom: 20px;">
+                            <h4 style="margin: 0 0 10px 0; color: #4ecdc4;">Высшее образование</h4>
+                            <p style="margin: 5px 0; color: rgba(255, 255, 255, 0.8);"><i class="fas fa-money-bill-wave"></i> Цена: $8,000</p>
+                            <p style="margin: 5px 0; color: rgba(255, 255, 255, 0.8);"><i class="fas fa-chart-line"></i> Эффект: +30% к зарплате</p>
+                            <button class="action-button secondary" data-education="higher" id="higher-education-btn">Купить</button>
+                        </div>
+                        <div class="education-item">
+                            <h4 style="margin: 0 0 10px 0; color: #4ecdc4;">Докторская степень (PhD)</h4>
+                            <p style="margin: 5px 0; color: rgba(255, 255, 255, 0.8);"><i class="fas fa-money-bill-wave"></i> Цена: $20,000</p>
+                            <p style="margin: 5px 0; color: rgba(255, 255, 255, 0.8);"><i class="fas fa-chart-line"></i> Эффект: +50% к зарплате</p>
+                            <button class="action-button secondary" data-education="phd" id="phd-education-btn">Купить</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Лог событий -->
+        <div class="section" id="log-section" style="display: none;">
+            <div class="section-title" style="justify-content: space-between;">
+                <div><i class="fas fa-history"></i><span>История операций</span></div>
+                <button class="stat-btn" id="close-log-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="log-container" id="event-log"></div>
+        </div>
+
+        <!-- Цитаты -->
+        <div class="quote-section">
+            <p id="money-quote">Деньги — хороший слуга, но плохой хозяин</p>
+        </div>
+
+        <button class="finish-year-btn" id="finish-year-btn">
+            <i class="fas fa-forward"></i>
+            Завершить год
+        </button>
+    </div>
+
+    <!-- Модальные окна -->
+    <div class="modal" id="year-result-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title"><i class="fas fa-trophy"></i> Результаты года <span id="result-year">1</span></h2>
+                <button class="modal-close" id="close-result-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="year-stats"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="dream-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title"><i class="fas fa-star"></i> Ваша мечта</h2>
+                <button class="modal-close" id="close-dream-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="dream-content"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="lottery-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title"><i class="fas fa-ticket-alt"></i> Лотерея</h2>
+                <button class="modal-close" id="close-lottery-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="lottery-content"></div>
+        </div>
+    </div>
+
+    <script src="teacher-game-enhanced.js"></script>
+</body>
+</html>
